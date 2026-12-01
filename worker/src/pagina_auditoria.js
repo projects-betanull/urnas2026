@@ -23,6 +23,10 @@ const INFO_DIV = `<p><b>Divergência não quer dizer erro da urna.</b> Quando o 
 const INFO_CONTA = `<p>O TSE informa que <b>648 urnas</b> passaram pelo teste em 2026 (597 sem biometria e 51 com biometria). As contagens desta página são das urnas listadas no quadro de cada relatório do TCU, lidas por nós dos PDFs, e não batem exatamente com esse número: alguns relatórios listam urnas substituídas ou de reserva, outros trazem o quadro incompleto ou só como imagem (Bahia, Ceará, Espírito Santo e Mato Grosso foram transcritos à mão). Não tentamos reconciliar as duas contagens.</p>
 <p>Em caso de dúvida, vale o PDF de cada relatório, que está linkado em cada estado.</p>`;
 
+const INFO_ENC = `<p><b>A regra.</b> A votação do teste termina às 17h de Brasília, mesmo que ainda haja cédulas por digitar (Resolução TSE 23.673/2021, art. 69). Depois disso, cada urna emite o boletim (BU) e o SAVP emite o relatório final, o que pode levar alguns minutos. Nos estados com outro fuso, os relatórios às vezes anotam a hora local (15h no Acre; 16h em AM, MT, MS, RO e RR).</p>
+<p><b>No 2º turno</b>, o STF prorrogou a votação nas seções até as 19h. Na maior parte dos estados, a comissão de auditoria manteve o teste até as 17h, porque ele tem regra própria; na Paraíba, o teste foi até as 19h, e em alguns estados o fechamento ficou suspenso por um tempo.</p>
+<p><b>Horário de cada urna.</b> Os relatórios do TCU não trazem o horário de fechamento de todas as urnas: anotam o horário geral e, em alguns estados, o de algumas urnas, quase sempre as com biometria. O horário exato de cada urna está no boletim de urna (BU) e no log da urna auditada, que ficam com o TRE e não estão nos PDFs. Os logs que este site usa em <a href="/urnas">Horários das urnas</a> são das urnas que receberam os votos reais da seção, não das urnas sorteadas para o teste.</p>`;
+
 function visaoGeral() {
   const tot = [1, 2].map(t => UFS.reduce((a, uf) => { const c = contar(t, uf); return { ti: a.ti + c.ti, tib: a.tib + c.tib }; }, { ti: 0, tib: 0 }));
   const porStatus = t => Object.keys(STATUS).map(s => [s, UFS.filter(uf => AUDITORIA[`${t}_${uf}`].s === s).length]).filter(x => x[1]);
@@ -51,6 +55,8 @@ ${cx("i-teste", INFO_TESTE)}
 <div class="card"><p style="margin-top:0">${selo(d.s)}${bi("i-div", "O que significa divergência e desconformidade")}</p>
 ${cx("i-div", INFO_DIV)}
 <p><b>Resultado.</b> ${esc(d.r)}</p>
+<p><b>Encerramento da votação.</b>${bi("i-enc", "Sobre o horário de encerramento")} ${esc(d.e)}</p>
+${cx("i-enc", INFO_ENC)}
 ${d.o ? `<p><b>Ocorrências.</b> ${esc(d.o)}</p>` : ""}
 <p style="margin-bottom:0"><a href="${esc(d.pdf)}"><b>Relatório do TCU (PDF)</b></a> · <a href="${link(outro, uf)}">ver o ${outro}º turno</a></p></div>
 <h2>Urnas auditadas${bi("i-lista", "Sobre esta lista")}</h2>
