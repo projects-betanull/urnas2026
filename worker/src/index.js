@@ -10,6 +10,7 @@ import { SITE_HTML } from "./site.js";
 import { paginaEstados, paginaUF, paginaCandidato, sitemap } from "./paginas.js";
 import { resumoUrnas, curvaUrnas, municipiosUrnas, secoesUrnas, distribuicaoUrnas } from "./urnas.js";
 import { paginaUrnas } from "./pagina_urnas.js";
+import { paginaAuditoria } from "./pagina_auditoria.js";
 import { explorarUrnas, valoresUrnas, DIM_URNAS, MED_URNAS, HIER_URNAS, CARGOS_URNAS } from "./explorar_urnas.js";
 
 const CORS = {
@@ -215,7 +216,7 @@ const LLMS_TXT = o => `# Eleições 2026 em dados
 - GET ${o}/api/urnas (resumo por UF), /api/urnas/curva?turno=2&uf=SP, /api/urnas/municipios?uf=SP, /api/urnas/secoes?uf=SP&cd_municipio=71072 (&exportar=1 para CSV), /api/urnas/distribuicao?turno=2&visao=horario_voto|tempo_voto|encerramento|duracao (contagem por minuto: votos pelo horário do registro, pelo tempo desde a abertura, pelo encerramento da urna ou pelo tempo de funcionamento; horários de Brasília)
 
 ## Páginas
-- ${o}/estados, ${o}/uf/SP, ${o}/candidato/SQ_CANDIDATO, ${o}/urnas
+- ${o}/estados, ${o}/uf/SP, ${o}/candidato/SQ_CANDIDATO, ${o}/urnas, ${o}/auditoria (Testes de Integridade das urnas por UF e turno, com os relatórios do TCU)
 
 ## Fonte
 Tribunal Superior Eleitoral, Portal de Dados Abertos. Site independente.
@@ -272,6 +273,7 @@ export default {
         return json({ ...piv, cobranca });
       }
       if (p === "/api/valores") return json({ valores: await valoresDimensao(env.DB, url.searchParams.get("dimensao"), url.searchParams.get("uf")) });
+      if (p === "/auditoria") { await registrar(env.DB, "pagina", quem.ip); return await paginaAuditoria(url.origin, url.searchParams); }
       if (p === "/urnas") { await registrar(env.DB, "pagina", quem.ip); return await paginaUrnas(env, url.origin, url.searchParams); }
       if (p === "/api/urnas/explorar" && req.method === "POST") {
         const b = await req.json().catch(() => ({})), exportar = !!b.exportar;

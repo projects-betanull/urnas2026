@@ -27,7 +27,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.k{display:flex;gap:14px;flex-wrap:wrap}.k div b{display:block;font-size:20px}
 .ib{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--muted);background:transparent;color:var(--muted);font:italic 700 13px Georgia,serif;padding:0;margin-left:6px;cursor:pointer;vertical-align:middle;line-height:1}.ib:hover,.ib[aria-expanded=true]{background:var(--acc);border-color:var(--acc);color:#fff}.ib:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.ibox{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:8px;padding:10px 14px;margin:8px 0 12px;font-size:14px;font-weight:400}.ibox p{margin:6px 0}
 .tw{overflow-x:auto}footer{max-width:1000px;margin:0 auto;padding:20px 18px 40px;color:var(--muted);font-size:13px}</style></head><body>
-<header><div><a href="/">Eleições 2026 em dados</a> · <a href="/estados" style="font-weight:400">Estados</a> · <a href="/urnas" style="font-weight:400">Horários das urnas</a> · <a href="/#mcp" style="font-weight:400">Usar com IA (MCP)</a></div></header>
+<header><div><a href="/">Eleições 2026 em dados</a> · <a href="/estados" style="font-weight:400">Estados</a> · <a href="/urnas" style="font-weight:400">Horários das urnas</a> · <a href="/auditoria" style="font-weight:400">Auditoria das urnas</a> · <a href="/#mcp" style="font-weight:400">Usar com IA (MCP)</a></div></header>
 <main>${corpo}</main>
 <script>document.addEventListener("click",e=>{const b=e.target.closest(".ib");if(!b)return;e.preventDefault();const x=document.getElementById(b.getAttribute("aria-controls"));if(!x)return;x.hidden=!x.hidden;b.setAttribute("aria-expanded",String(!x.hidden));});</script>
 <footer>Fonte: Tribunal Superior Eleitoral, Portal de Dados Abertos (resultados e candidaturas de 2026). Site independente, sem ligação com o TSE. Para cruzar, filtrar e exportar estes dados, use o <a href="/">explorador</a> ou o servidor MCP em <code>${origem}/mcp</code>.</footer></body></html>`;
@@ -91,7 +91,7 @@ let cacheMapa = null;
 export async function sitemap(db, origem) {
   if (!cacheMapa || Date.now() - cacheMapa.t > 864e5) {
     const cs = (await db.prepare("SELECT sq_candidato, MAX(nome_urna) nome_urna FROM candidato GROUP BY sq_candidato").all()).results;
-    cacheMapa = { t: Date.now(), urls: ["/", "/estados", "/urnas", "/urnas?turno=1", "/llms.txt", ...LISTA_UFS.map(u => `/uf/${u}`), ...cs.map(linkCandidato)] };
+    cacheMapa = { t: Date.now(), urls: ["/", "/estados", "/urnas", "/urnas?turno=1", "/auditoria", ...LISTA_UFS.filter(u => u !== "BR").flatMap(u => [`/auditoria?turno=1&uf=${u}`, `/auditoria?turno=2&uf=${u}`]), "/llms.txt", ...LISTA_UFS.map(u => `/uf/${u}`), ...cs.map(linkCandidato)] };
   }
-  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${cacheMapa.urls.map(u => `<url><loc>${origem}${u}</loc></url>`).join("")}</urlset>\n`, { headers: { "content-type": "application/xml", "cache-control": "max-age=3600" } });
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${cacheMapa.urls.map(u => `<url><loc>${origem}${u.replace(/&/g, "&amp;")}</loc></url>`).join("")}</urlset>\n`, { headers: { "content-type": "application/xml", "cache-control": "max-age=3600" } });
 }
