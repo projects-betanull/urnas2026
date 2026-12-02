@@ -25,7 +25,13 @@ const INFO_CONTA = `<p>O TSE informa que <b>648 urnas</b> passaram pelo teste em
 
 const INFO_ENC = `<p><b>A regra.</b> A votação do teste termina às 17h de Brasília, mesmo que ainda haja cédulas por digitar (Resolução TSE 23.673/2021, art. 69). Depois disso, cada urna emite o boletim (BU) e o SAVP emite o relatório final, o que pode levar alguns minutos. Nos estados com outro fuso, os relatórios às vezes anotam a hora local (15h no Acre; 16h em AM, MT, MS, RO e RR).</p>
 <p><b>No 2º turno</b>, o STF prorrogou a votação nas seções até as 19h. Na maior parte dos estados, a comissão de auditoria manteve o teste até as 17h, porque ele tem regra própria; na Paraíba, o teste foi até as 19h, e em alguns estados o fechamento ficou suspenso por um tempo.</p>
-<p><b>Horário de cada urna.</b> Os relatórios do TCU não trazem o horário de fechamento de todas as urnas: anotam o horário geral e, em alguns estados, o de algumas urnas, quase sempre as com biometria. O horário exato de cada urna está no boletim de urna (BU) e no log da urna auditada, que ficam com o TRE e não estão nos PDFs. Os logs que este site usa em <a href="/urnas">Horários das urnas</a> são das urnas que receberam os votos reais da seção, não das urnas sorteadas para o teste.</p>`;
+<p><b>Horário de cada urna.</b> Os relatórios do TCU não trazem o horário de fechamento de todas as urnas: anotam o horário geral e, em alguns estados, o de algumas urnas, quase sempre as com biometria. O horário exato de cada urna está no boletim de urna (BU) e no log da urna auditada, que ficam lacrados no TRE e, pela regra de 2026, não são fornecidos (veja “Os logs destas urnas serão divulgados?”). Os logs que este site usa em <a href="/urnas">Horários das urnas</a> são das urnas que receberam os votos reais da seção, não das urnas sorteadas para o teste.</p>`;
+
+const INFO_LOGS = `<p><b>Não.</b> A Resolução TSE 23.673/2021, no art. 66-J, incluído em 2026 pela Resolução 23.758/2026, diz: “É vedado o fornecimento dos arquivos de imagem do Boletim de Urna (BU), do Registro Digital do Voto (RDV) e dos logs das urnas objeto do Teste de Integridade.”</p>
+<p><b>O que acontece com o material.</b> As vias do boletim das urnas do teste são rubricadas e entregues ao juiz, sem afixação pública (art. 66-E). A ata vai ao TRE e ao TSE, e os demais documentos e materiais são lacrados e arquivados no TRE pelo prazo do Calendário Eleitoral (art. 72). O que se publica é o relatório da entidade auditora (art. 66), que em 2026 é o TCU: são os PDFs linkados em cada estado.</p>
+<p><b>Partidos, fiscais e Lei de Acesso à Informação.</b> O direito de partidos e entidades fiscalizadoras de pedir logs, BU e RDV (arts. 45 a 49) vale para as urnas das seções, não para as do teste. Um pedido pela Lei de Acesso à Informação provavelmente esbarraria na mesma proibição. O caminho que resta é judicial: questionar o resultado da auditoria apresentando indícios, e a liberação dependeria do juiz.</p>
+<p><b>Eleições anteriores.</b> Não encontramos registro de logs de urnas do teste publicados em eleições passadas.</p>
+<p class="muted">Os logs usados em <a href="/urnas">Horários das urnas</a> são das urnas que receberam os votos reais: a urna sorteada sai da seção e é trocada por uma substituta (art. 62). Fonte: <a href="https://www.tse.jus.br/legislacao/compilada/res/2021/resolucao-no-23-673-14-de-dezembro-de-2021">Resolução TSE 23.673/2021, texto compilado</a>.</p>`;
 
 function visaoGeral() {
   const tot = [1, 2].map(t => UFS.reduce((a, uf) => { const c = contar(t, uf); return { ti: a.ti + c.ti, tib: a.tib + c.tib }; }, { ti: 0, tib: 0 }));
@@ -33,6 +39,8 @@ function visaoGeral() {
   return `<h1>Auditoria das urnas: Testes de Integridade 2026${bi("i-teste", "O que é o Teste de Integridade")}</h1>
 ${cx("i-teste", INFO_TESTE)}
 <p>Em cada estado e em cada turno, urnas sorteadas foram testadas com votos em papel, digitados na urna sob câmeras, e o resultado foi comparado com as cédulas. O Tribunal de Contas da União acompanhou e publicou um relatório por estado e turno. Aqui estão, para cada um, as urnas auditadas, o resultado, as divergências e o link do PDF.</p>
+<p>Os logs das urnas auditadas serão divulgados?${bi("i-logs", "Os logs das urnas auditadas serão divulgados?")}</p>
+${cx("i-logs", INFO_LOGS)}
 <div class="card k">${[1, 2].map(t => `<div><b>${n(tot[t - 1].ti + tot[t - 1].tib)}</b>urnas listadas no ${t}º turno (${n(tot[t - 1].ti)} sem e ${n(tot[t - 1].tib)} com biometria)</div>`).join("")}<div><b>54</b>relatórios do TCU (27 estados, 2 turnos)${bi("i-conta", "Por que não são as 648 urnas do TSE?")}</div></div>
 ${cx("i-conta", INFO_CONTA)}
 <h2>Resultado por estado${bi("i-div", "O que significa divergência e desconformidade")}</h2>
@@ -59,6 +67,8 @@ ${cx("i-div", INFO_DIV)}
 ${cx("i-enc", INFO_ENC)}
 ${d.o ? `<p><b>Ocorrências.</b> ${esc(d.o)}</p>` : ""}
 <p style="margin-bottom:0"><a href="${esc(d.pdf)}"><b>Relatório do TCU (PDF)</b></a> · <a href="${link(outro, uf)}">ver o ${outro}º turno</a></p></div>
+<p>Os logs destas urnas serão divulgados?${bi("i-logs", "Os logs das urnas auditadas serão divulgados?")}</p>
+${cx("i-logs", INFO_LOGS)}
 <h2>Urnas auditadas${bi("i-lista", "Sobre esta lista")}</h2>
 ${cx("i-lista", `<p>Lista tirada do quadro de urnas auditadas do relatório do TCU. <b>Forma</b> diz se a seção foi sorteada ou indicada por partido ou entidade. <b>Eleitorado</b> é o número de eleitores da seção, quando o relatório informa. “–” indica dado ausente ou ilegível no PDF.</p>${INFO_CONTA}`)}
 <p class="muted">${n(c.ti + c.tib)} urnas listadas: ${n(c.ti)} sem biometria e ${n(c.tib)} com biometria.</p>
